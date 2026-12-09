@@ -14,6 +14,7 @@ import { CaseStudy } from "@/components/sections/CaseStudy";
 import { OpenDental } from "@/components/sections/OpenDental";
 import { Dashboard } from "@/components/sections/Dashboard";
 import { Comparison } from "@/components/sections/Comparison";
+import { CoffeeTalk } from "@/components/sections/CoffeeTalk";
 import { FoundingOffer } from "@/components/sections/FoundingOffer";
 import { Pricing } from "@/components/sections/Pricing";
 import { FAQ } from "@/components/sections/FAQ";
@@ -89,6 +90,7 @@ export default function Landing() {
         <OpenDental />
         <Dashboard />
         <Comparison />
+        <CoffeeTalk />
         <FoundingOffer />
         <Pricing />
         <FAQ />

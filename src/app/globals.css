@@ -371,3 +371,38 @@
     font-size: 16px;
   }
 }
+
+/* Welcome modal: fade + rise in (transform/opacity only). On phones it slides
+   up from the bottom as a sheet. */
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-modal[open] {
+    animation: welcome-modal-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .welcome-modal[open]::backdrop {
+    animation: welcome-modal-fade 300ms ease-out both;
+  }
+  @media (max-width: 767px) {
+    .welcome-modal[open] {
+      animation-name: welcome-sheet-in;
+    }
+  }
+}
+
+@keyframes welcome-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+@keyframes welcome-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes welcome-modal-fade {
+  from {
+    opacity: 0;
+  }
+}

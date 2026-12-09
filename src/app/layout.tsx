@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono, Montserrat } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { RouteFloatingBots } from "@/components/RouteFloatingBots";
+import { WelcomeModal } from "@/components/WelcomeModal";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { baseOpenGraph, baseTwitter } from "@/lib/metadata";
 import { siteGraph } from "@/lib/seo/schema";
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <JsonLd nodes={siteGraph()} />
         {children}
         <RouteFloatingBots />
+        <WelcomeModal />
       </body>
     </html>
   );
