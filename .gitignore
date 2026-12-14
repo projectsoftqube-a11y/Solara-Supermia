@@ -30,3 +30,6 @@ email-preview
 .env.*
 *.env
 .envrc
+
+# Responsive audit screenshots and reports (local only)
+/responsive-audit/

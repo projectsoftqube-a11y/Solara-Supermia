@@ -116,6 +116,12 @@ function PillarPill({ pillar }: { pillar: Pillar }) {
   );
 }
 
+/* Card hover (same as the Softqube page): fills dark ink with white text on hover. */
+const HOVER_FILL = "transition-colors duration-300 hover:bg-[#0A1A1F]";
+const HOVER_TEXT = "transition-colors duration-300 group-hover:text-white";
+const HOVER_BODY = "transition-colors duration-300 group-hover:text-white/85";
+const HOVER_TILE = "transition-colors duration-300 group-hover:bg-white/10";
+
 function IconTile({ icon: Icon, className }: { icon: LucideIcon; className: string }) {
   return (
     <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${className}`}>
@@ -344,15 +350,25 @@ export function GrowSection() {
           </div>
 
           <div className="min-w-0 lg:col-span-7">
-            <ul className="divide-y divide-slate-900/8 border-y border-slate-900/8">
+            <ul className="grid gap-3">
               {growServices.map((s, i) => (
-                <li key={s.title} className="reveal grid grid-cols-[auto_minmax(0,1fr)] gap-5 py-7">
-                  <IconTile icon={GROW_ICONS[i]!} className={PILLAR_STYLE.grow.tile} />
+                <li
+                  key={s.title}
+                  className={`reveal group grid grid-cols-[auto_minmax(0,1fr)] gap-5 rounded-3xl bg-white px-5 py-7 ring-1 ring-slate-900/8 sm:px-6 ${HOVER_FILL}`}
+                >
+                  <IconTile
+                    icon={GROW_ICONS[i]!}
+                    className={`${PILLAR_STYLE.grow.tile} ${HOVER_TILE} group-hover:text-[#5EEAD4]`}
+                  />
                   <div>
-                    <h3 className="font-display text-[21px] leading-snug font-bold text-slate-900">
+                    <h3
+                      className={`font-display text-[21px] leading-snug font-bold text-slate-900 ${HOVER_TEXT}`}
+                    >
                       {s.title}
                     </h3>
-                    <p className="mt-2 text-[17px] leading-relaxed text-slate-600">{s.body}</p>
+                    <p className={`mt-2 text-[17px] leading-relaxed text-slate-600 ${HOVER_BODY}`}>
+                      {s.body}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -541,30 +557,29 @@ export function BookSection() {
           </div>
         </div>
 
-        {/* Hairline grid: the dark tile is the one that ties it to Open Dental. */}
+        {/* Hairline grid: each tile fills dark on hover. */}
         <ul className="mt-20 grid gap-px overflow-hidden rounded-[32px] bg-slate-900/8 ring-1 ring-slate-900/8 sm:grid-cols-2 xl:grid-cols-4">
-          {bookFeatures.map((f, i) => {
-            const dark = i === 2;
-            return (
-              <li
-                key={f.title}
-                className={`flex flex-col gap-5 p-7 sm:p-8 ${dark ? "bg-[#0A1A1F] text-white" : "bg-white"}`}
-              >
-                <IconTile
-                  icon={BOOK_ICONS[i]!}
-                  className={dark ? "bg-white/10 text-[#FFB23E]" : PILLAR_STYLE.book.tile}
-                />
-                <div>
-                  <h3 className="font-display text-[19px] leading-snug font-bold">{f.title}</h3>
-                  <p
-                    className={`mt-2 text-[16px] leading-relaxed ${dark ? "text-slate-300" : "text-slate-600"}`}
-                  >
-                    {f.body}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
+          {bookFeatures.map((f, i) => (
+            <li
+              key={f.title}
+              className={`group flex flex-col gap-5 bg-white p-7 sm:p-8 ${HOVER_FILL}`}
+            >
+              <IconTile
+                icon={BOOK_ICONS[i]!}
+                className={`${PILLAR_STYLE.book.tile} ${HOVER_TILE} group-hover:text-[#FF9B8A]`}
+              />
+              <div>
+                <h3
+                  className={`font-display text-[19px] leading-snug font-bold text-slate-900 ${HOVER_TEXT}`}
+                >
+                  {f.title}
+                </h3>
+                <p className={`mt-2 text-[16px] leading-relaxed text-slate-600 ${HOVER_BODY}`}>
+                  {f.body}
+                </p>
+              </div>
+            </li>
+          ))}
         </ul>
 
         <div className="mt-16">
@@ -574,17 +589,15 @@ export function BookSection() {
           <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-0">
             {callFlow.map((step, i) => (
               <li key={step} className="reveal relative flex xl:pr-8 xl:last:pr-0">
-                <div className="flex flex-1 items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-slate-900/5">
-                  <span
-                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-full font-display text-[17px] font-extrabold ${
-                      i === callFlow.length - 1
-                        ? "bg-[#C13A22] text-white"
-                        : "bg-[#0A1A1F] text-white"
-                    }`}
-                  >
+                <div
+                  className={`group flex flex-1 items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-slate-900/5 ${HOVER_FILL}`}
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0A1A1F] font-display text-[17px] font-extrabold text-white transition-colors duration-300 group-hover:bg-white/10">
                     {i + 1}
                   </span>
-                  <span className="text-[16px] leading-snug font-semibold text-slate-800">
+                  <span
+                    className={`text-[16px] leading-snug font-semibold text-slate-800 ${HOVER_TEXT}`}
+                  >
                     {step}
                   </span>
                 </div>
