@@ -85,6 +85,18 @@ const staticPages: PageInfo[] = [
     changeFrequency: "monthly",
   },
   {
+    path: "/dental-growth-and-rcm",
+    title: "Dental Growth, AI Receptionist & Full RCM | Solara",
+    description:
+      "Dental marketing, a 24/7 AI receptionist and full dental RCM from one team, connected to Open Dental. One monthly report, one invoice.",
+    label: "Grow, Book & Collect",
+    group: "Pricing",
+    lastModified: "2026-12-14",
+    datePublished: "2026-12-14",
+    priority: 0.8,
+    changeFrequency: "monthly",
+  },
+  {
     path: "/compare",
     title: "Solara vs. Front Desk vs. Chatbot: Comparison | Solara",
     description:

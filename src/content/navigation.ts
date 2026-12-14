@@ -23,6 +23,7 @@ import {
   PhoneCall,
   Scale,
   ShieldCheck,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 
@@ -96,6 +97,14 @@ export const integrationLink: NavLink = {
   icon: Database,
 };
 
+/** Softqube's Grow + Book + Collect offer, listed under Platform in the header. */
+export const growthLink: NavLink = {
+  label: "Grow, Book & Collect",
+  href: "/dental-growth-and-rcm",
+  description: "Marketing, AI receptionist and billing from one team.",
+  icon: TrendingUp,
+};
+
 export const compareLinks: NavLink[] = [
   {
     label: "Full comparison",
@@ -166,7 +175,7 @@ export const resourceLinks: NavLink[] = [
 export const headerMenus: NavMenu[] = [
   {
     label: "Platform",
-    items: platformLinks,
+    items: [...platformLinks, growthLink],
     footer: { label: "See the whole platform", href: "/platform" },
   },
   { label: "Pricing", href: "/pricing" },
@@ -183,6 +192,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: "Platform overview", href: "/platform" },
       ...platformLinks.map(({ label, href }) => ({ label, href })),
       { label: integrationLink.label, href: integrationLink.href },
+      { label: growthLink.label, href: growthLink.href },
     ],
   },
   {
