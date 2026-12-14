@@ -31,9 +31,9 @@
 
 | File | Used on | Source photo page | Library | Photographer | Added |
 |---|---|---|---|---|---|
-| growth/growth-hero-patient-laughing.webp | /dental-growth-and-rcm, hero | https://www.pexels.com/photo/5622233/ | Pexels | see source page | 2026-12-14 |
-| growth/growth-patient-phone.webp | /dental-growth-and-rcm, Grow section | https://www.pexels.com/photo/6957647/ | Pexels | see source page | 2026-12-14 |
-| growth/growth-front-desk-paperwork.webp | /dental-growth-and-rcm, Collect section (planner brand label blurred) | https://www.pexels.com/photo/6809657/ | Pexels | see source page | 2026-12-14 |
+| growth/growth-hero-patient-laughing.webp | solara.supermia.ai/dental-growth-and-rcm, hero; softqubes.com/dental-growth-and-rcm/, hero (Media ID 33665) | https://www.pexels.com/photo/5622233/ | Pexels | see source page | 2026-12-14 |
+| growth/growth-patient-phone.webp | solara.supermia.ai/dental-growth-and-rcm, Grow section; softqubes.com/dental-growth-and-rcm/, Book section (Media ID 33666) | https://www.pexels.com/photo/6957647/ | Pexels | see source page | 2026-12-14 |
+| growth/growth-front-desk-paperwork.webp | solara.supermia.ai/dental-growth-and-rcm, Collect section; softqubes.com/dental-growth-and-rcm/, Collect section (Media ID 33667) (planner brand label blurred) | https://www.pexels.com/photo/6809657/ | Pexels | see source page | 2026-12-14 |
 <!-- kavan-image-finding: new rows go above this line -->
 
 ## 4. Extra proof worth keeping
