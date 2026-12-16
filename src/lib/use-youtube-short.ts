@@ -25,12 +25,20 @@ export function useWelcomeModalOpen() {
   return open;
 }
 
+// Self-hosted posters (a clean frame from the film). YouTube's vertical
+// thumbnail (oardefault.jpg) is missing for some Shorts and comes back as a
+// grey 120x90 placeholder with a 404, which never fires onError, so the
+// popup showed a blurry grey box.
+const POSTERS: Record<string, string> = {
+  [COFFEE_TALK_VIDEO_ID]: "/images/coffee-talk-poster.webp",
+};
+
 export function youtubeShort(id: string) {
   return {
     src:
       `${YT_ORIGIN}/embed/${id}?enablejsapi=1&mute=1&playsinline=1&loop=1` +
       `&playlist=${id}&rel=0&modestbranding=1&controls=1`,
-    poster: `https://i.ytimg.com/vi/${id}/oardefault.jpg`,
+    poster: POSTERS[id] ?? `https://i.ytimg.com/vi/${id}/oar2.jpg`,
     posterFallback: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
   };
 }

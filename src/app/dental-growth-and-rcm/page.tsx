@@ -1,7 +1,6 @@
 import { Gift } from "lucide-react";
 import type { Metadata } from "next";
 
-import { FaqList, StepsSection } from "@/components/inner/ContentBlocks";
 import { PageHero } from "@/components/inner/PageHero";
 import { ButtonLink, PageShell } from "@/components/inner/PageShell";
 import { OfferGate } from "@/components/growth/OfferGate";
@@ -12,17 +11,13 @@ import {
   ContactSection,
   DifferenceSection,
   GrowSection,
+  GrowthFaq,
+  GrowthSteps,
   PricingSection,
   WhySection,
 } from "@/components/growth/GrowthSections";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  CHRISTMAS_OFFER,
-  GROWTH_RCM_PATH,
-  growthFaqs,
-  growthPhotos,
-  startSteps,
-} from "@/content/growth-rcm";
+import { CHRISTMAS_OFFER, GROWTH_RCM_PATH, growthFaqs, growthPhotos } from "@/content/growth-rcm";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getPage } from "@/lib/seo/pages";
 import { faqNode, webPageNode } from "@/lib/seo/schema";
@@ -99,13 +94,9 @@ export default function DentalGrowthAndRcmPage() {
       <PricingSection />
       <WhySection />
 
-      <StepsSection heading="How do you get started with Softqube?" items={startSteps} />
+      <GrowthSteps />
 
-      <FaqList
-        faqs={growthFaqs}
-        title="Questions about Grow, Book and Collect"
-        contactCard={false}
-      />
+      <GrowthFaq faqs={growthFaqs} title="Questions about Grow, Book and Collect" />
 
       <ContactSection />
     </PageShell>

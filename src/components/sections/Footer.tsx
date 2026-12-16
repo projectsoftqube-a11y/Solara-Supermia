@@ -95,7 +95,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-1.5 rounded-md text-sm ring-offset-2 ring-offset-[#02060A] transition-colors hover:text-[#FF6A55] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A55]"
+                        className="group inline-flex min-h-6 items-center gap-1.5 rounded-md text-sm ring-offset-2 ring-offset-[#02060A] transition-colors hover:text-[#FF6A55] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A55]"
                       >
                         {item.label}
                         <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -103,7 +103,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
                     ) : (
                       <Link
                         href={item.href}
-                        className="group inline-flex items-center gap-2 rounded-md text-sm ring-offset-2 ring-offset-[#02060A] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A55]"
+                        className="group inline-flex min-h-6 items-center gap-2 rounded-md text-sm ring-offset-2 ring-offset-[#02060A] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A55]"
                       >
                         <span className="transition-transform group-hover:translate-x-1">
                           {item.label}

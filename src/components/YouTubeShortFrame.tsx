@@ -65,6 +65,12 @@ export function YouTubeShortFrame({
               const img = e.currentTarget;
               if (img.src !== posterFallback) img.src = posterFallback;
             }}
+            // YouTube answers a missing thumbnail with a 120x90 grey
+            // placeholder instead of an error: treat that as a failure too.
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (img.naturalWidth <= 120 && img.src !== posterFallback) img.src = posterFallback;
+            }}
             className="absolute inset-0 h-full w-full object-cover"
           />
           <span className="absolute inset-0 bg-slate-950/25" />

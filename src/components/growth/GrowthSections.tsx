@@ -1,35 +1,13 @@
 import {
   ArrowRight,
-  Building2,
   CalendarCheck,
-  ChartColumn,
   Check,
-  ChevronRight,
   CircleCheck,
-  ClipboardList,
-  FileText,
   Gift,
-  Globe,
-  Headphones,
-  Mail,
   MapPin,
-  MessageSquareText,
-  MessagesSquare,
   Phone,
-  PhoneOutgoing,
-  PlugZap,
   Plus,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Target,
-  TrendingUp,
-  UserCheck,
-  UserRound,
-  Video,
   Wallet,
-  type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -45,6 +23,8 @@ import {
   SectionHeading,
 } from "@/components/inner/PageShell";
 import { OfferGate } from "@/components/growth/OfferGate";
+import { PlayWhenVisible } from "@/components/growth/PlayWhenVisible";
+import type { Faq } from "@/content/faqs";
 import {
   audiences,
   bookFeatures,
@@ -67,92 +47,167 @@ import {
   rcmPlans,
   rcmStages,
   reasons,
+  startSteps,
   receptionistNote,
   receptionistPlans,
   type Pillar,
   type PricePlan,
 } from "@/content/growth-rcm";
 
-/* ── Pillar colours: Grow teal, Book coral, Collect amber ─────────────── */
+/*
+ * Editorial layout: no card boxes. Sections are built from hairline rules,
+ * large numerals and type scale; colour is used only as an accent on text.
+ */
 
-const PILLAR_STYLE: Record<
-  Pillar,
-  { icon: LucideIcon; pill: string; tile: string; bar: string; onNight: string; node: string }
-> = {
-  grow: {
-    icon: TrendingUp,
-    pill: "bg-[#16C4B3]/12 text-[#0B6B62] ring-[#16C4B3]/30",
-    tile: "bg-[#16C4B3]/12 text-[#0B7F74]",
-    bar: "before:bg-[#16C4B3]",
-    onNight: "text-[#5EEAD4]",
-    node: "bg-[#16C4B3] text-[#04201D]",
-  },
-  book: {
-    icon: Headphones,
-    pill: "bg-[#FF6A55]/10 text-[#B23520] ring-[#FF6A55]/30",
-    tile: "bg-[#FF6A55]/10 text-[#C13A22]",
-    bar: "before:bg-[#FF6A55]",
-    onNight: "text-[#FF9B8A]",
-    node: "bg-[#FF6A55] text-[#2A0A04]",
-  },
-  collect: {
-    icon: ShieldCheck,
-    pill: "bg-[#FFB23E]/18 text-[#7A4A00] ring-[#FFB23E]/40",
-    tile: "bg-[#FFB23E]/18 text-[#8A5300]",
-    bar: "before:bg-[#FFB23E]",
-    onNight: "text-[#FFC970]",
-    node: "bg-[#FFB23E] text-[#2B1A00]",
-  },
+/* ── Pillar accents: Grow teal, Book coral, Collect amber ─────────────── */
+
+const PILLAR_STYLE: Record<Pillar, { text: string; onNight: string; rule: string }> = {
+  grow: { text: "text-[#0B6B62]", onNight: "text-[#5EEAD4]", rule: "border-[#16C4B3]" },
+  book: { text: "text-[#B23520]", onNight: "text-[#FF9B8A]", rule: "border-[#FF6A55]" },
+  collect: { text: "text-[#8A5300]", onNight: "text-[#FFC970]", rule: "border-[#FFB23E]" },
 };
 
-function PillarPill({ pillar }: { pillar: Pillar }) {
-  const p = PILLARS[pillar];
+const pad = (i: number) => String(i + 1).padStart(2, "0");
+
+/** Small uppercase label used inside sections. */
+function Kicker({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={`text-[13px] font-bold tracking-[0.18em] uppercase ${className}`}>{children}</p>
+  );
+}
+
+/** Large outline-free numeral for numbered rows. */
+function Numeral({ i, className = "" }: { i: number; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[14px] font-semibold ring-1 ${PILLAR_STYLE[pillar].pill}`}
+      aria-hidden="true"
+      className={`font-display leading-none font-extrabold tracking-tight tabular-nums ${className}`}
     >
-      {p.name} · {p.service}
+      {pad(i)}
     </span>
   );
 }
 
-/* Card hover (same as the Softqube page): fills dark ink with white text on hover. */
-const HOVER_FILL = "transition-colors duration-300 hover:bg-[#0A1A1F]";
-const HOVER_TEXT = "transition-colors duration-300 group-hover:text-white";
-const HOVER_BODY = "transition-colors duration-300 group-hover:text-white/85";
-const HOVER_TILE = "transition-colors duration-300 group-hover:bg-white/10";
+/* ── Continuous motion (timelines, stage fills, pulses) ────────────────
+   Transform/opacity only, paused off screen by PlayWhenVisible, static for
+   reduced motion. A hoisted <style>, de-duplicated by href, ships with the
+   sections that use it. */
+const GROWTH_MOTION_CSS = `
+@media (prefers-reduced-motion: no-preference) {
+  .gs-runner { animation: gs-run-y 6s linear infinite; }
+  .gs-on { animation: gs-node 6s ease-out infinite; }
+  .gs-ping { animation: gs-ping 6s ease-out infinite; }
+  .gs-fill { transform-origin: left; animation: gs-fill 6s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+  .gs-dot { animation: gs-dot 6s ease-out infinite; }
+  @media (min-width: 1280px) { .gs-runner { animation-name: gs-run-x; } }
+}
+.gs-pausable:not([data-play]) * { animation-play-state: paused !important; }
+@keyframes gs-run-x { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes gs-run-y { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@keyframes gs-node {
+  0% { opacity: 0; transform: scale(0.6); }
+  6%, 30% { opacity: 1; transform: scale(1); }
+  42%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes gs-ping {
+  0% { opacity: 0.7; transform: scale(1); }
+  18%, 100% { opacity: 0; transform: scale(1.9); }
+}
+@keyframes gs-fill {
+  0% { opacity: 1; transform: scaleX(0); }
+  12%, 55% { opacity: 1; transform: scaleX(1); }
+  62%, 100% { opacity: 0; transform: scaleX(1); }
+}
+@keyframes gs-dot {
+  0% { opacity: 0.7; transform: scale(1); }
+  25%, 100% { opacity: 0; transform: scale(2.8); }
+}
+`;
 
-function IconTile({ icon: Icon, className }: { icon: LucideIcon; className: string }) {
+function MotionStyles() {
   return (
-    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${className}`}>
-      <Icon className="h-5 w-5" aria-hidden="true" />
+    <style href="growth-motion" precedence="medium">
+      {GROWTH_MOTION_CSS}
+    </style>
+  );
+}
+
+/** Shared node for timelines: a dark numbered dot that lights up coral in turn. */
+function TimelineNode({
+  i,
+  label,
+  ring,
+  size = "h-14 w-14 text-[18px]",
+}: {
+  i: number;
+  label: string;
+  ring: string;
+  size?: string;
+}) {
+  const delay = { animationDelay: `${i * 0.75}s` };
+  return (
+    <span
+      className={`relative grid shrink-0 place-items-center rounded-full bg-[#0A1A1F] font-display font-extrabold text-white tabular-nums ${size} ${ring}`}
+    >
+      <span
+        aria-hidden="true"
+        style={delay}
+        className="gs-ping absolute inset-0 rounded-full border-2 border-[#FF6A55] opacity-0"
+      />
+      <span
+        aria-hidden="true"
+        style={delay}
+        className="gs-on absolute inset-0 rounded-full bg-[#FF6A55] opacity-0"
+      />
+      <span className="relative">{label}</span>
     </span>
   );
 }
 
-/* ── Christmas offer card + the three leaks ───────────────────────────── */
+/** A rail with a light running along it: vertical below 1280px, horizontal above. */
+function TimelineRail({ track, offset }: { track: string; offset: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`absolute w-[2px] -translate-x-1/2 overflow-hidden xl:right-0 xl:bottom-auto xl:left-0 xl:h-[2px] xl:w-auto xl:translate-x-0 xl:-translate-y-1/2 ${track} ${offset}`}
+    >
+      <div className="gs-runner absolute inset-0">
+        <span className="absolute bottom-0 left-0 h-32 w-full bg-[#FF6A55] xl:top-0 xl:right-0 xl:bottom-auto xl:left-auto xl:h-full xl:w-48" />
+      </div>
+    </div>
+  );
+}
 
-export function OfferCard() {
+/* ── Christmas offer strip + the three leaks ─────────────────────────── */
+
+export function OfferStrip({ tone = "cream" }: { tone?: "cream" | "night" }) {
+  const night = tone === "night";
   return (
     <OfferGate>
-      <div className="reveal flex flex-col gap-6 rounded-[28px] bg-[#B8321D] p-6 text-white shadow-[0_30px_70px_-40px_rgba(184,50,29,0.9)] sm:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15">
-          <Gift className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-bold tracking-[0.2em] text-white/80 uppercase">
-            Christmas offer · Sign up by {CHRISTMAS_OFFER.endsLabel}
-          </p>
-          <p className="mt-2 font-display text-2xl leading-snug font-bold text-balance sm:text-[28px]">
-            {CHRISTMAS_OFFER.headline}
-          </p>
-          <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-white/85">
+      <div
+        className={`reveal grid gap-4 border-y py-6 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-10 ${
+          night ? "border-white/15" : "border-[#C13A22]/25"
+        }`}
+      >
+        <Kicker
+          className={`flex items-center gap-2 ${night ? "text-[#FFB23E]" : "text-[#C13A22]"}`}
+        >
+          <Gift className="h-4 w-4" aria-hidden="true" />
+          Christmas offer
+        </Kicker>
+        <p className={`text-[17px] leading-relaxed ${night ? "text-slate-300" : "text-slate-700"}`}>
+          <strong className={`font-display font-bold ${night ? "text-white" : "text-slate-900"}`}>
             {CHRISTMAS_OFFER.detail}
-          </p>
-        </div>
+          </strong>{" "}
+          Sign up by {CHRISTMAS_OFFER.endsLabel}.
+        </p>
         <Link
           href="/schedule-call"
-          className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-7 text-[16px] font-bold text-[#B8321D] transition hover:bg-[#FFF3EF] lg:self-center"
+          className={`group inline-flex min-h-11 items-center gap-2 text-[16px] font-bold underline decoration-2 underline-offset-[6px] ${
+            night
+              ? "text-white decoration-[#FFB23E]/60 hover:decoration-[#FFB23E]"
+              : "text-[#B23520] decoration-[#FF6A55]/40 hover:decoration-[#B23520]"
+          }`}
         >
           Claim the offer
           <ArrowRight
@@ -169,53 +224,46 @@ export function ChallengeSection() {
   return (
     <Band tone="cream" size="flush" aria-labelledby="challenge">
       <Container>
-        <OfferCard />
+        <OfferStrip />
 
-        <div className="mt-20 sm:mt-28">
-          <SectionHeading
-            eyebrow="The challenge"
-            id="challenge"
-            title="Your practice leaks patients and revenue in three places."
-            highlight="in three places."
-            intro="Most practices buy marketing from one vendor, phones from another and billing from a third. Nobody owns the gaps between them, and that is where patients and revenue are lost."
-          />
+        <div className="mt-20 grid gap-8 sm:mt-28 lg:grid-cols-12 lg:items-end lg:gap-16">
+          <div className="lg:col-span-7">
+            <SectionHeading
+              eyebrow="The challenge"
+              id="challenge"
+              title="Your practice leaks patients and revenue in three places."
+              highlight="in three places."
+            />
+          </div>
+          <p className="text-lg leading-relaxed text-slate-600 sm:text-xl lg:col-span-5">
+            Most practices buy marketing from one vendor, phones from another and billing from a
+            third. Nobody owns the gaps between them, and that is where patients and revenue are
+            lost.
+          </p>
         </div>
 
-        <ol className="mt-14 grid gap-5 lg:grid-cols-3 lg:gap-0">
+        <ol className="mt-16 grid border-t-2 border-slate-900 lg:grid-cols-3">
           {leaks.map((leak, i) => {
             const style = PILLAR_STYLE[leak.pillar];
+            const pillar = PILLARS[leak.pillar];
             return (
-              <li key={leak.stage} className="reveal relative flex lg:pr-10 lg:last:pr-0">
-                <article
-                  className={`relative flex flex-1 flex-col overflow-hidden rounded-[28px] bg-white p-7 ring-1 ring-slate-900/5 before:absolute before:inset-x-0 before:top-0 before:h-1.5 sm:p-8 ${style.bar}`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="font-display text-[44px] leading-none font-extrabold text-slate-900 tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <IconTile icon={[MapPin, Phone, FileText][i]!} className={style.tile} />
-                  </div>
-                  <h3 className="mt-6 font-display text-[22px] font-bold text-slate-900">
-                    {leak.stage}
-                  </h3>
-                  <p className="mt-3 flex-1 text-[17px] leading-relaxed text-slate-600">
-                    {leak.problem}
-                  </p>
-                  <div className="mt-7 border-t border-dashed border-slate-900/15 pt-5">
-                    <p className="text-[12px] font-bold tracking-[0.18em] text-slate-500 uppercase">
-                      Closed by
-                    </p>
-                    <div className="mt-3">
-                      <PillarPill pillar={leak.pillar} />
-                    </div>
-                  </div>
-                </article>
-                {i < leaks.length - 1 && (
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="absolute top-1/2 right-1 hidden h-7 w-7 -translate-y-1/2 text-slate-300 lg:block"
-                  />
-                )}
+              <li
+                key={leak.stage}
+                className="reveal flex flex-col border-b border-slate-900/10 py-10 lg:border-b-0 lg:px-10 lg:first:pl-0 lg:last:pr-0 lg:[&+&]:border-l"
+              >
+                <Numeral i={i} className={`text-[64px] sm:text-[80px] ${style.text}`} />
+                <h3 className="mt-6 font-display text-[24px] font-bold text-slate-900">
+                  {leak.stage}
+                </h3>
+                <p className="mt-3 flex-1 text-[17px] leading-relaxed text-slate-600">
+                  {leak.problem}
+                </p>
+                <p className="mt-8 text-[15px] text-slate-500">
+                  Closed by{" "}
+                  <strong className={`font-bold ${style.text}`}>
+                    {pillar.name} · {pillar.service}
+                  </strong>
+                </p>
               </li>
             );
           })}
@@ -230,6 +278,7 @@ export function ChallengeSection() {
 export function DifferenceSection() {
   return (
     <Band tone="night" aria-labelledby="difference">
+      <MotionStyles />
       <Container>
         <SectionHeading
           eyebrow="The Softqube difference"
@@ -239,77 +288,68 @@ export function DifferenceSection() {
           highlight="one set of numbers."
         />
 
-        {/* The patient journey: three nodes joined by a dashed rail. */}
-        <ol className="relative mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
-          <span
-            aria-hidden="true"
-            className="absolute top-8 right-[16%] left-[16%] hidden border-t-2 border-dashed border-white/20 md:block"
-          />
-          {judgedOn.map((item) => {
-            const style = PILLAR_STYLE[item.pillar];
-            const pillar = PILLARS[item.pillar];
-            const Icon = style.icon;
-            return (
-              <li
-                key={item.pillar}
-                className="reveal relative flex flex-col items-start md:items-center md:text-center"
-              >
-                <span
-                  className={`relative grid h-16 w-16 place-items-center rounded-full ring-8 ring-[#0A1A1F] ${style.node}`}
+        {/* Three columns, ruled like a ledger: pillar, outcome, what it is judged on. */}
+        <PlayWhenVisible className="mt-16">
+          <ol className="grid border-t border-white/20 lg:grid-cols-3">
+            {judgedOn.map((item) => {
+              const style = PILLAR_STYLE[item.pillar];
+              const pillar = PILLARS[item.pillar];
+              return (
+                <li
+                  key={item.pillar}
+                  className="reveal border-b border-white/10 py-10 lg:border-b-0 lg:px-8 lg:first:pl-0 lg:last:pr-0 lg:[&+&]:border-l"
                 >
-                  <Icon className="h-7 w-7" aria-hidden="true" />
-                </span>
-                <h3 className="mt-6 font-display text-[30px] leading-none font-extrabold">
-                  {pillar.name}
-                </h3>
-                <p className={`mt-2 text-[17px] font-semibold ${style.onNight}`}>
-                  {pillar.outcome}
-                </p>
-                <div className="mt-6 w-full max-w-[340px] rounded-3xl border border-white/10 bg-white/5 p-5 text-left md:text-center">
-                  <p className="text-[12px] font-bold tracking-[0.18em] text-slate-400 uppercase">
-                    {item.team}
+                  <h3 className="font-display text-[48px] leading-none font-extrabold tracking-tight sm:text-[64px] lg:text-[56px] xl:text-[64px]">
+                    {pillar.name}
+                  </h3>
+                  <p
+                    className={`mt-3 flex items-center gap-3 text-[18px] font-semibold ${style.onNight}`}
+                  >
+                    <span aria-hidden="true" className="relative inline-flex h-2.5 w-2.5 shrink-0">
+                      <span
+                        style={{ animationDelay: `${judgedOn.indexOf(item) * 2}s` }}
+                        className="gs-dot absolute inset-0 rounded-full bg-current"
+                      />
+                      <span className="relative h-2.5 w-2.5 rounded-full bg-current" />
+                    </span>
+                    {pillar.outcome}
                   </p>
-                  <p className="mt-2 font-display text-xl leading-snug font-bold text-white">
+                  <Kicker className="mt-10 text-slate-400">{item.team}</Kicker>
+                  <p className="mt-2 font-display text-[22px] leading-snug font-bold text-white">
                     {item.metric}
                   </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        <ul className="mt-14 flex flex-wrap items-center gap-3 border-t border-white/10 pt-8 md:justify-center">
-          {["One team", "One monthly report", "One invoice", "Connected to Open Dental"].map(
-            (label) => (
-              <li
-                key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-[15px] font-semibold text-slate-200"
-              >
-                <CircleCheck className="h-4 w-4 text-[#16C4B3]" aria-hidden="true" />
-                {label}
-              </li>
-            ),
-          )}
-        </ul>
-
-        <div className="mt-20">
-          <h3 className="font-display text-[28px] font-bold sm:text-[34px]">Built for both</h3>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {audiences.map((a, i) => {
-              const Icon = i === 0 ? UserRound : Building2;
-              return (
-                <div
-                  key={a.title}
-                  className="reveal flex gap-5 rounded-[28px] border border-white/10 bg-white/[0.04] p-7 sm:p-8"
-                >
-                  <IconTile icon={Icon} className="bg-white/10 text-[#FFB23E]" />
-                  <div className="min-w-0">
-                    <h4 className="font-display text-xl font-bold">{a.title}</h4>
-                    <p className="mt-2 text-[17px] leading-relaxed text-slate-300">{a.body}</p>
-                  </div>
-                </div>
+                </li>
               );
             })}
+          </ol>
+        </PlayWhenVisible>
+
+        <p className="mt-4 border-t border-white/10 pt-8 text-[17px] font-semibold text-slate-300">
+          {["One team", "One monthly report", "One invoice", "Connected to Open Dental"].map(
+            (label, i) => (
+              <span key={label} className="inline-block">
+                {i > 0 && (
+                  <span aria-hidden="true" className="mx-3 text-[#FFB23E]">
+                    ·
+                  </span>
+                )}
+                {label}
+              </span>
+            ),
+          )}
+        </p>
+
+        <div className="mt-24 grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <h3 className="font-display text-[30px] leading-tight font-bold sm:text-[40px] lg:col-span-4">
+            Built for both
+          </h3>
+          <div className="grid gap-10 sm:grid-cols-2 lg:col-span-8">
+            {audiences.map((a) => (
+              <div key={a.title} className="reveal border-t border-white/20 pt-6">
+                <h4 className="font-display text-[22px] font-bold">{a.title}</h4>
+                <p className="mt-3 text-[17px] leading-relaxed text-slate-300">{a.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </Container>
@@ -318,8 +358,6 @@ export function DifferenceSection() {
 }
 
 /* ── Grow ─────────────────────────────────────────────────────────────── */
-
-const GROW_ICONS: LucideIcon[] = [Globe, MapPin, MessageSquareText, Sparkles, Target, Video];
 
 export function GrowSection() {
   return (
@@ -343,36 +381,32 @@ export function GrowSection() {
                 sizes="(min-width: 1668px) 600px, (min-width: 1024px) 38vw, 100vw"
                 className="aspect-[4/3] h-auto w-full rounded-[28px] object-cover object-[60%_center]"
               />
-              <figcaption className="absolute right-4 bottom-4 left-4 rounded-2xl bg-white/95 px-5 py-4 text-[15px] leading-snug font-semibold text-slate-800 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.6)] sm:right-auto sm:max-w-[320px]">
+              <figcaption className="mt-4 border-l-2 border-[#16C4B3] pl-4 text-[15px] leading-snug text-slate-600">
                 Found on Google, in AI answers and on social, then booked in one tap.
               </figcaption>
             </figure>
           </div>
 
           <div className="min-w-0 lg:col-span-7">
-            <ul className="grid gap-3">
+            <ol className="border-t-2 border-slate-900">
               {growServices.map((s, i) => (
                 <li
                   key={s.title}
-                  className={`reveal group grid grid-cols-[auto_minmax(0,1fr)] gap-5 rounded-3xl bg-white px-5 py-7 ring-1 ring-slate-900/8 sm:px-6 ${HOVER_FILL}`}
+                  className="reveal group grid grid-cols-[3.5rem_minmax(0,1fr)] gap-4 border-b border-slate-900/10 py-8 sm:grid-cols-[5rem_minmax(0,1fr)]"
                 >
-                  <IconTile
-                    icon={GROW_ICONS[i]!}
-                    className={`${PILLAR_STYLE.grow.tile} ${HOVER_TILE} group-hover:text-[#5EEAD4]`}
+                  <Numeral
+                    i={i}
+                    className="pt-1 text-[22px] text-[#0B6B62] transition-colors duration-300 group-hover:text-[#B23520] sm:text-[28px]"
                   />
                   <div>
-                    <h3
-                      className={`font-display text-[21px] leading-snug font-bold text-slate-900 ${HOVER_TEXT}`}
-                    >
+                    <h3 className="font-display text-[22px] leading-snug font-bold text-slate-900 transition-colors duration-300 group-hover:text-[#B23520] sm:text-[24px]">
                       {s.title}
                     </h3>
-                    <p className={`mt-2 text-[17px] leading-relaxed text-slate-600 ${HOVER_BODY}`}>
-                      {s.body}
-                    </p>
+                    <p className="mt-2 text-[17px] leading-relaxed text-slate-600">{s.body}</p>
                   </div>
                 </li>
               ))}
-            </ul>
+            </ol>
 
             <ReportPanel />
           </div>
@@ -382,7 +416,7 @@ export function GrowSection() {
   );
 }
 
-/** "One monthly report": a decorative report layout with no figures. */
+/** "One monthly report": copy beside a decorative report layout with no figures. */
 function ReportPanel() {
   const tiles = [
     { icon: CalendarCheck, label: "Bookings" },
@@ -391,68 +425,61 @@ function ReportPanel() {
     { icon: Wallet, label: "Cost per booking" },
   ];
   return (
-    <div className="reveal mt-10 grid gap-8 overflow-hidden rounded-[32px] bg-[#0A1A1F] p-7 text-white sm:p-9 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:items-center">
+    <div className="reveal mt-16 grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:items-center">
       <div>
-        <p className="text-[12px] font-bold tracking-[0.2em] text-[#5EEAD4] uppercase">
-          Grow · Reporting
-        </p>
-        <h3 className="mt-3 font-display text-[28px] font-bold">One monthly report</h3>
-        <p className="mt-3 text-[17px] leading-relaxed text-slate-300">
+        <Kicker className="text-[#0B6B62]">Grow · Reporting</Kicker>
+        <h3 className="mt-3 font-display text-[30px] leading-tight font-bold text-slate-900">
+          One monthly report
+        </h3>
+        <p className="mt-3 text-[17px] leading-relaxed text-slate-600">
           Rankings, AI visibility, calls, bookings and cost per booked appointment, all in one
           place.
         </p>
-        <p className="mt-6 flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-[15px] leading-relaxed text-slate-200">
-          <Headphones className="mt-0.5 h-5 w-5 shrink-0 text-[#FF9B8A]" aria-hidden="true" />
+        <p className="mt-5 border-l-2 border-[#FF6A55] pl-4 text-[16px] leading-relaxed text-slate-700">
           Every enquiry your marketing creates is answered by the AI Receptionist, so no lead waits
           for a call back.
         </p>
       </div>
 
-      <figure>
-        <div className="rounded-3xl bg-white p-4 text-slate-900 sm:p-5" aria-hidden="true">
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-display text-[15px] font-bold">Monthly growth report</span>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2">
-            {tiles.map(({ icon: Icon, label }) => (
-              <div key={label} className="rounded-xl bg-slate-50 p-2.5 ring-1 ring-slate-900/5">
-                <Icon className="h-4 w-4 text-[#0B7F74]" />
-                <span className="mt-1.5 block text-[12px] leading-tight text-slate-500">
-                  {label}
-                </span>
-                <span className="mt-1 block text-[13px] font-bold">Your data</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-900/5">
-            <div className="flex items-center justify-between text-[12px] text-slate-500">
-              <span>Bookings by channel</span>
-              <span className="flex gap-3">
-                <span className="text-[#0B7F74]">— Search &amp; AI</span>
-                <span className="text-[#C13A22]">- - Ads</span>
-              </span>
+      <figure aria-hidden="true" className="rounded-3xl bg-[#FFF9F2] p-4 text-slate-900 sm:p-5">
+        <span className="font-display text-[15px] font-bold">Monthly growth report</span>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2">
+          {tiles.map(({ icon: Icon, label }) => (
+            <div key={label} className="rounded-xl bg-white p-2.5">
+              <Icon className="h-4 w-4 text-[#0B7F74]" />
+              <span className="mt-1.5 block text-[12px] leading-tight text-slate-500">{label}</span>
+              <span className="mt-1 block text-[13px] font-bold">Your data</span>
             </div>
-            <svg viewBox="0 0 300 70" className="mt-2 h-16 w-full" preserveAspectRatio="none">
-              <path
-                d="M0 58 C 60 54, 90 46, 140 38 S 240 18, 300 12 L300 70 L0 70 Z"
-                fill="#16C4B3"
-                fillOpacity="0.14"
-              />
-              <path
-                d="M0 58 C 60 54, 90 46, 140 38 S 240 18, 300 12"
-                fill="none"
-                stroke="#0B7F74"
-                strokeWidth="2"
-              />
-              <path
-                d="M0 64 C 70 62, 130 56, 190 50 S 270 42, 300 40"
-                fill="none"
-                stroke="#C13A22"
-                strokeWidth="2"
-                strokeDasharray="5 4"
-              />
-            </svg>
+          ))}
+        </div>
+        <div className="mt-2 rounded-xl bg-white p-3">
+          <div className="flex items-center justify-between text-[12px] text-slate-500">
+            <span>Bookings by channel</span>
+            <span className="flex gap-3">
+              <span className="text-[#0B7F74]">— Search &amp; AI</span>
+              <span className="text-[#C13A22]">- - Ads</span>
+            </span>
           </div>
+          <svg viewBox="0 0 300 70" className="mt-2 h-16 w-full" preserveAspectRatio="none">
+            <path
+              d="M0 58 C 60 54, 90 46, 140 38 S 240 18, 300 12 L300 70 L0 70 Z"
+              fill="#16C4B3"
+              fillOpacity="0.14"
+            />
+            <path
+              d="M0 58 C 60 54, 90 46, 140 38 S 240 18, 300 12"
+              fill="none"
+              stroke="#0B7F74"
+              strokeWidth="2"
+            />
+            <path
+              d="M0 64 C 70 62, 130 56, 190 50 S 270 42, 300 40"
+              fill="none"
+              stroke="#C13A22"
+              strokeWidth="2"
+              strokeDasharray="5 4"
+            />
+          </svg>
         </div>
       </figure>
     </div>
@@ -461,23 +488,11 @@ function ReportPanel() {
 
 /* ── Book ─────────────────────────────────────────────────────────────── */
 
-const BOOK_ICONS: LucideIcon[] = [
-  UserCheck,
-  CalendarCheck,
-  PlugZap,
-  PhoneOutgoing,
-  MessagesSquare,
-  ClipboardList,
-  Star,
-  ShieldCheck,
-];
-
 /** A practice's mobile booking screen, drawn in CSS (decorative). */
 function PhoneMock() {
   return (
     <div aria-hidden="true" className="relative mx-auto w-full max-w-[300px]">
-      <div className="absolute -inset-x-6 top-10 bottom-0 rounded-[40px] bg-[#FF6A55]/10" />
-      <div className="relative rounded-[44px] bg-[#0A1A1F] p-3 shadow-[0_40px_80px_-40px_rgba(10,26,31,0.8)]">
+      <div className="relative rounded-[44px] bg-[#0A1A1F] p-3">
         <div className="overflow-hidden rounded-[34px] bg-white">
           <div className="flex items-center justify-between bg-[#0A1A1F] px-5 pt-3 pb-4 text-white">
             <span className="text-[12px] font-semibold">9:41</span>
@@ -517,7 +532,7 @@ function PhoneMock() {
           </div>
         </div>
       </div>
-      <span className="float-chip absolute top-1/3 left-0 inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-[13px] font-bold whitespace-nowrap text-slate-900 shadow-[0_18px_40px_-18px_rgba(15,23,42,0.5)] ring-1 ring-slate-900/5 sm:-left-12">
+      <span className="float-chip absolute top-1/3 left-0 inline-flex items-center gap-2 rounded-full bg-white px-4 py-3 text-[13px] font-bold whitespace-nowrap text-slate-900 ring-1 ring-slate-900/10 sm:-left-12">
         <CircleCheck className="h-4 w-4 text-[#0B7F74]" />
         Booked in Open Dental
       </span>
@@ -528,6 +543,7 @@ function PhoneMock() {
 export function BookSection() {
   return (
     <Band tone="cream" aria-labelledby="book">
+      <MotionStyles />
       <Container>
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-7">
@@ -538,9 +554,11 @@ export function BookSection() {
               highlight="Every open slot filled."
               intro="Your AI Receptionist answers calls and messages 24/7, books straight into Open Dental and follows up with patients, so your front desk can focus on the people in the office."
             />
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#0A1A1F] px-5 py-2.5 text-[15px] font-bold text-white">
-                <RefreshCw className="h-4 w-4 text-[#FFB23E]" aria-hidden="true" />
+            <p className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <span className="text-[16px] font-bold text-slate-900">
+                <span className="mr-2 text-[#B23520]" aria-hidden="true">
+                  ●
+                </span>
                 Live in under 48 hours
               </span>
               <Link
@@ -550,66 +568,54 @@ export function BookSection() {
                 How the AI dental receptionist works
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-            </div>
+            </p>
           </div>
           <div className="lg:col-span-5">
             <PhoneMock />
           </div>
         </div>
 
-        {/* Hairline grid: each tile fills dark on hover. */}
-        <ul className="mt-20 grid gap-px overflow-hidden rounded-[32px] bg-slate-900/8 ring-1 ring-slate-900/8 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Features: a ruled index, four across, no boxes. */}
+        <ol className="mt-20 grid gap-x-10 sm:grid-cols-2 xl:grid-cols-4">
           {bookFeatures.map((f, i) => (
-            <li
-              key={f.title}
-              className={`group flex flex-col gap-5 bg-white p-7 sm:p-8 ${HOVER_FILL}`}
-            >
-              <IconTile
-                icon={BOOK_ICONS[i]!}
-                className={`${PILLAR_STYLE.book.tile} ${HOVER_TILE} group-hover:text-[#FF9B8A]`}
+            <li key={f.title} className="reveal group border-t border-slate-900/15 py-8">
+              <Numeral
+                i={i}
+                className="text-[15px] text-[#B23520] transition-colors duration-300 group-hover:text-slate-900"
               />
-              <div>
-                <h3
-                  className={`font-display text-[19px] leading-snug font-bold text-slate-900 ${HOVER_TEXT}`}
-                >
-                  {f.title}
-                </h3>
-                <p className={`mt-2 text-[16px] leading-relaxed text-slate-600 ${HOVER_BODY}`}>
-                  {f.body}
-                </p>
-              </div>
+              <h3 className="mt-3 font-display text-[20px] leading-snug font-bold text-slate-900 transition-colors duration-300 group-hover:text-[#B23520]">
+                {f.title}
+              </h3>
+              <p className="mt-2 text-[16px] leading-relaxed text-slate-600">{f.body}</p>
             </li>
           ))}
-        </ul>
+        </ol>
 
         <div className="mt-16">
           <h3 className="font-display text-[26px] font-bold text-slate-900 sm:text-[30px]">
             How a call flows
           </h3>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-0">
-            {callFlow.map((step, i) => (
-              <li key={step} className="reveal relative flex xl:pr-8 xl:last:pr-0">
-                <div
-                  className={`group flex flex-1 items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-slate-900/5 ${HOVER_FILL}`}
+          <PlayWhenVisible className="relative mt-10">
+            <TimelineRail track="bg-slate-900/15" offset="top-5 bottom-5 left-5 xl:top-5" />
+            <ol className="relative grid gap-8 xl:grid-cols-4 xl:gap-10">
+              {callFlow.map((step, i) => (
+                <li
+                  key={step}
+                  className="reveal relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-5 xl:block"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0A1A1F] font-display text-[17px] font-extrabold text-white transition-colors duration-300 group-hover:bg-white/10">
-                    {i + 1}
-                  </span>
-                  <span
-                    className={`text-[16px] leading-snug font-semibold text-slate-800 ${HOVER_TEXT}`}
-                  >
-                    {step}
-                  </span>
-                </div>
-                {i < callFlow.length - 1 && (
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="absolute top-1/2 right-0.5 hidden h-6 w-6 -translate-y-1/2 text-slate-300 xl:block"
+                  <TimelineNode
+                    i={i}
+                    label={String(i + 1)}
+                    ring="ring-8 ring-[#FFF9F2]"
+                    size="h-10 w-10 text-[16px]"
                   />
-                )}
-              </li>
-            ))}
-          </ol>
+                  <p className="pt-2 text-[17px] leading-snug font-semibold text-slate-800 xl:mt-6 xl:pt-0">
+                    {step}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </PlayWhenVisible>
         </div>
       </Container>
     </Band>
@@ -618,11 +624,10 @@ export function BookSection() {
 
 /* ── Collect ──────────────────────────────────────────────────────────── */
 
-const RCM_ICONS: LucideIcon[] = [ShieldCheck, FileText, Wallet, ChartColumn];
-
 export function CollectSection() {
   return (
     <Band tone="white" aria-labelledby="collect">
+      <MotionStyles />
       <Container>
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-6">
@@ -633,15 +638,17 @@ export function CollectSection() {
               highlight="unpaid claims."
               intro="We manage dental insurance from the eligibility check to the final payment, and write every result back to Open Dental."
             />
-            <ul className="mt-9 space-y-3">
+            <ul className="mt-9 border-t border-slate-900/10">
               {rcmAssurances.map((a) => (
                 <li
                   key={a}
-                  className="flex items-center gap-3 text-[17px] font-semibold text-slate-800"
+                  className="flex items-center gap-3 border-b border-slate-900/10 py-3.5 text-[17px] font-semibold text-slate-800"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#FFB23E]/20 text-[#8A5300]">
-                    <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
-                  </span>
+                  <Check
+                    className="h-5 w-5 shrink-0 text-[#D9761A]"
+                    strokeWidth={3}
+                    aria-hidden="true"
+                  />
                   {a}
                 </li>
               ))}
@@ -654,51 +661,41 @@ export function CollectSection() {
               width={1400}
               height={935}
               sizes="(min-width: 1668px) 740px, (min-width: 1024px) 46vw, 100vw"
-              className="aspect-[4/3] h-auto w-full rounded-[32px] object-cover object-[40%_center]"
+              className="aspect-[4/3] h-auto w-full rounded-[28px] object-cover object-[40%_center]"
             />
           </div>
         </div>
 
-        <ol className="mt-20 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {rcmStages.map((stage, i) => (
-            <li
-              key={stage.title}
-              className={`reveal relative overflow-hidden rounded-[28px] bg-[#FFF9F2] p-7 ring-1 ring-slate-900/5 before:absolute before:inset-x-0 before:top-0 before:h-1.5 ${
-                i === rcmStages.length - 1 ? "before:bg-[#C13A22]" : PILLAR_STYLE.collect.bar
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[40px] leading-none font-extrabold text-slate-900 tabular-nums">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {(() => {
-                  const Icon = RCM_ICONS[i]!;
-                  return <Icon className="h-6 w-6 text-slate-500" aria-hidden="true" />;
-                })()}
-              </div>
-              <h3 className="mt-5 font-display text-[21px] font-bold text-slate-900">
-                {stage.title}
-              </h3>
-              <ul className="mt-4 divide-y divide-slate-900/8">
-                {stage.items.map((item) => (
-                  <li
-                    key={item}
-                    className="flex gap-3 py-3 text-[16px] leading-relaxed text-slate-700"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9761A]"
-                    />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
+        <PlayWhenVisible className="mt-20">
+          <ol className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-4">
+            {rcmStages.map((stage, i) => (
+              <li
+                key={stage.title}
+                className="reveal relative border-t-2 border-[#FFB23E]/30 pt-6 pb-10"
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ animationDelay: `${i * 0.8}s` }}
+                  className="gs-fill absolute -top-[2px] right-0 left-0 h-[2px] bg-[#FFB23E]"
+                />
+                <Numeral i={i} className="text-[48px] text-slate-900" />
+                <h3 className="mt-4 font-display text-[21px] font-bold text-slate-900">
+                  {stage.title}
+                </h3>
+                <ul className="mt-4 space-y-2.5">
+                  {stage.items.map((item) => (
+                    <li key={item} className="text-[16px] leading-relaxed text-slate-600">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </PlayWhenVisible>
 
-        <p className="mt-6 flex items-start gap-3 rounded-3xl bg-[#FFF9F2] p-5 text-[16px] leading-relaxed text-slate-700 ring-1 ring-slate-900/5 sm:items-center">
-          <Plus className="mt-0.5 h-5 w-5 shrink-0 text-[#C13A22] sm:mt-0" aria-hidden="true" />
+        <p className="flex items-start gap-3 border-t border-slate-900/10 pt-6 text-[16px] leading-relaxed text-slate-700">
+          <Plus className="mt-1 h-4 w-4 shrink-0 text-[#C13A22]" aria-hidden="true" />
           <span>
             <strong className="font-bold text-slate-900">Also available:</strong> {rcmAlsoAvailable}
           </span>
@@ -710,59 +707,42 @@ export function CollectSection() {
 
 /* ── Pricing ──────────────────────────────────────────────────────────── */
 
-function OfferPill({ children, onDark }: { children: ReactNode; onDark?: boolean }) {
-  return (
-    <OfferGate>
-      <span
-        className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-bold ${
-          onDark ? "bg-white text-[#B23520]" : "bg-[#FF6A55]/10 text-[#B23520]"
-        }`}
-      >
-        <Gift className="h-4 w-4" aria-hidden="true" />
-        Christmas {children}
-      </span>
-    </OfferGate>
-  );
-}
-
-function PlanCard({ plan }: { plan: PricePlan }) {
-  const dark = plan.featured;
+function PlanColumn({ plan }: { plan: PricePlan }) {
   return (
     <article
-      className={`reveal flex flex-col rounded-[28px] p-7 sm:p-8 ${
-        dark ? "bg-[#0A1A1F] text-white" : "bg-white ring-1 ring-slate-900/8"
+      className={`flex flex-col px-6 py-8 odd:bg-white even:bg-[#FBEEE0] sm:px-8 sm:py-10 ${
+        plan.featured
+          ? "relative before:absolute before:top-0 before:left-6 before:h-1 before:w-14 before:bg-[#C13A22] sm:before:left-8"
+          : ""
       }`}
     >
-      <h4 className="font-display text-2xl font-bold">{plan.name}</h4>
-      <p className={`mt-1 text-[15px] ${dark ? "text-slate-300" : "text-slate-500"}`}>
-        {plan.tagline}
-      </p>
+      <h4 className="font-display text-[24px] font-bold text-slate-900">{plan.name}</h4>
+      <p className="mt-1 text-[15px] text-slate-500">{plan.tagline}</p>
       <p className="mt-6 flex flex-wrap items-baseline gap-x-2">
-        {plan.from && (
-          <span className={`text-[16px] ${dark ? "text-slate-300" : "text-slate-500"}`}>From</span>
-        )}
-        <span className="font-display text-[44px] leading-none font-extrabold tracking-tight">
+        {plan.from && <span className="text-[16px] text-slate-500">From</span>}
+        <span className="font-display text-[48px] leading-none font-extrabold tracking-tight text-slate-900 tabular-nums">
           {plan.price}
         </span>
-        <span className={`text-[16px] ${dark ? "text-slate-300" : "text-slate-500"}`}>
-          {plan.unit}
-        </span>
+        <span className="text-[16px] text-slate-500">{plan.unit}</span>
       </p>
-      {plan.offer && <OfferPill onDark={dark}>{plan.offer}</OfferPill>}
+      {plan.offer && (
+        <OfferGate>
+          <p className="mt-3 flex items-center gap-1.5 text-[15px] font-bold text-[#B23520]">
+            <Gift className="h-4 w-4" aria-hidden="true" />
+            Christmas {plan.offer}
+          </p>
+        </OfferGate>
+      )}
       {plan.features.length > 0 && (
-        <div className={`mt-6 border-t pt-6 ${dark ? "border-white/10" : "border-slate-900/8"}`}>
+        <div className="mt-6">
           {plan.inherit && (
-            <p
-              className={`text-[14px] font-semibold ${dark ? "text-slate-300" : "text-slate-500"}`}
-            >
-              {plan.inherit}
-            </p>
+            <p className="text-[14px] font-semibold text-slate-500">{plan.inherit}</p>
           )}
           <ul className="mt-3 space-y-2.5">
             {plan.features.map((f) => (
-              <li key={f} className="flex gap-2.5 text-[16px] leading-snug">
+              <li key={f} className="flex gap-2.5 text-[16px] leading-snug text-slate-700">
                 <Check
-                  className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-[#5EEAD4]" : "text-[#0B7F74]"}`}
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0B7F74]"
                   strokeWidth={3}
                   aria-hidden="true"
                 />
@@ -782,39 +762,30 @@ function PlanGroup({
   badge,
   plans,
   note,
-  columns,
 }: {
   pillar: Pillar;
   title: string;
   badge: string;
   plans: PricePlan[];
   note?: string;
-  columns: string;
 }) {
+  const style = PILLAR_STYLE[pillar];
   return (
-    <div className="mt-16">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h3 className="flex items-center gap-3 font-display text-[26px] font-bold text-slate-900 sm:text-[30px]">
-          <IconTile icon={PILLAR_STYLE[pillar].icon} className={PILLAR_STYLE[pillar].tile} />
+    <div className="mt-20 grid gap-6 border-t-2 border-slate-900 pt-8 lg:grid-cols-12 lg:gap-12">
+      <div className="lg:col-span-3">
+        <Kicker className={style.text}>{badge}</Kicker>
+        <h3 className="mt-3 font-display text-[28px] leading-tight font-bold text-slate-900 sm:text-[32px] lg:text-[26px] xl:text-[30px]">
           {title}
         </h3>
-        <span
-          className={`rounded-full px-4 py-1.5 text-[14px] font-semibold ring-1 ${PILLAR_STYLE[pillar].pill}`}
-        >
-          {badge}
-        </span>
+        {note && <p className="mt-4 text-[15px] leading-relaxed text-slate-600">{note}</p>}
       </div>
-      <div className={`mt-7 grid gap-5 ${columns}`}>
+      <div
+        className={`grid lg:col-span-9 ${plans.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
+      >
         {plans.map((plan) => (
-          <PlanCard key={plan.name} plan={plan} />
+          <PlanColumn key={plan.name} plan={plan} />
         ))}
       </div>
-      {note && (
-        <p className="mt-5 flex gap-2.5 text-[15px] leading-relaxed text-slate-600">
-          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0B7F74]" aria-hidden="true" />
-          {note}
-        </p>
-      )}
     </div>
   );
 }
@@ -880,18 +851,9 @@ export function PricingSection() {
           highlight="take all three."
         />
 
-        <OfferGate>
-          <p className="mt-10 flex flex-col gap-3 rounded-3xl border border-[#FF6A55]/30 bg-white p-5 text-[16px] leading-relaxed text-slate-700 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
-            <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-[#B8321D] px-4 py-2 text-[13px] font-bold tracking-[0.12em] text-white uppercase sm:self-center">
-              <Gift className="h-4 w-4" aria-hidden="true" />
-              Christmas offer
-            </span>
-            <span>
-              {CHRISTMAS_OFFER.detail}{" "}
-              <strong className="text-[#B23520]">Sign up by {CHRISTMAS_OFFER.endsLabel}.</strong>
-            </span>
-          </p>
-        </OfferGate>
+        <div className="mt-10">
+          <OfferStrip />
+        </div>
 
         <PlanGroup
           pillar="grow"
@@ -899,7 +861,6 @@ export function PricingSection() {
           badge="Grow"
           plans={marketingPlans}
           note={marketingNote}
-          columns="lg:grid-cols-3"
         />
         <PlanGroup
           pillar="book"
@@ -907,72 +868,54 @@ export function PricingSection() {
           badge="Book · powered by Solara Dental AI"
           plans={receptionistPlans}
           note={receptionistNote}
-          columns="lg:grid-cols-3"
         />
         <PlanGroup
           pillar="collect"
           title="Full dental RCM"
           badge="Collect · by ConvergeFlow"
           plans={rcmPlans}
-          columns="md:grid-cols-2"
         />
 
-        {/* The bundle */}
-        <div className="reveal mt-16 grid gap-8 overflow-hidden rounded-[32px] bg-[#0A1A1F] p-7 text-white sm:p-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:p-12">
-          <div>
-            <p className="text-[12px] font-bold tracking-[0.2em] text-[#5EEAD4] uppercase">
-              {bundle.name}
-            </p>
-            <h3 className="mt-3 font-display text-[30px] leading-tight font-extrabold sm:text-[38px]">
+        {/* The bundle: the one dominant figure in the section. */}
+        <div className="reveal mt-24 grid gap-10 border-y-2 border-slate-900 py-12 lg:grid-cols-12 lg:items-end lg:gap-16 lg:py-16">
+          <div className="lg:col-span-7">
+            <Kicker className="text-[#B23520]">{bundle.name}</Kicker>
+            <h3 className="mt-4 font-display text-[34px] leading-[1.05] font-extrabold tracking-tight text-balance text-slate-900 sm:text-[48px]">
               {bundle.title}
             </h3>
-            <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-300">
+            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-slate-600">
               {bundle.body}
             </p>
-            <ul className="mt-6 flex flex-wrap gap-2.5">
-              {bundle.includes.map((item) => (
-                <li
-                  key={item}
-                  className="rounded-full border border-white/12 bg-white/5 px-4 py-2 text-[14px] font-semibold text-slate-200"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-5 text-[16px] text-slate-700">
+              <strong className="font-bold text-slate-900">Includes:</strong>{" "}
+              {bundle.includes.join(" · ")}
+            </p>
           </div>
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-7 lg:text-right">
-            <p className="font-display leading-none font-extrabold">
-              <span className="text-[56px] sm:text-[64px]">{bundle.price}</span>
-              <span className="text-[20px] text-slate-300">/mo</span>
+          <div className="lg:col-span-5 lg:text-right">
+            <p className="font-display leading-none font-extrabold tracking-tight text-slate-900 tabular-nums">
+              <span className="text-[72px] sm:text-[104px]">{bundle.price}</span>
+              <span className="text-[22px] text-slate-500">/mo</span>
             </p>
-            <p className="mt-2 font-display text-[22px] font-bold text-[#5EEAD4]">{bundle.rcm}</p>
-            <p className="mt-3 text-[15px] text-slate-300">
-              20% off the <s>{bundle.listPrice}</s> list price
-            </p>
-            <p className="mt-1 text-[15px] text-slate-300">
-              Free first month and the money-back guarantee
+            <p className="mt-3 font-display text-[24px] font-bold text-[#0B6B62]">{bundle.rcm}</p>
+            <p className="mt-3 text-[15px] text-slate-600">
+              20% off the <s>{bundle.listPrice}</s> list price. Free first month and the money-back
+              guarantee.
             </p>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
-          {discounts.map((d, i) => (
-            <p
+        <ul className="grid sm:grid-cols-2 sm:gap-10">
+          {discounts.map((d) => (
+            <li
               key={d.label}
-              className="flex items-center gap-4 rounded-3xl bg-white p-5 text-[16px] text-slate-700 ring-1 ring-slate-900/5 sm:p-6"
+              className="border-b border-slate-900/10 py-6 text-[17px] leading-relaxed text-slate-700"
             >
-              <IconTile
-                icon={i === 0 ? TrendingUp : Building2}
-                className={i === 0 ? PILLAR_STYLE.grow.tile : PILLAR_STYLE.book.tile}
-              />
-              <span>
-                <strong className="font-bold text-slate-900">{d.label}:</strong> {d.body}
-              </span>
-            </p>
+              <strong className="font-bold text-slate-900">{d.label}:</strong> {d.body}
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <h3 className="mt-20 font-display text-[26px] font-bold text-slate-900 sm:text-[30px]">
+        <h3 className="mt-24 font-display text-[28px] font-bold text-slate-900 sm:text-[32px]">
           Pricing at a glance
         </h3>
         <div className="mt-7">
@@ -980,7 +923,7 @@ export function PricingSection() {
             <PriceTable withOffer />
           </OfferGate>
         </div>
-        <p className="mt-6 max-w-5xl border-l-2 border-slate-900/15 pl-5 text-[15px] leading-relaxed text-slate-600">
+        <p className="mt-8 max-w-[75ch] text-[15px] leading-relaxed text-slate-600">
           <strong className="font-semibold text-slate-800">Fine print:</strong> {finePrint}
         </p>
       </Container>
@@ -994,26 +937,24 @@ export function WhySection() {
   return (
     <Band tone="white" aria-labelledby="why">
       <Container>
-        <div className="grid gap-10 overflow-hidden rounded-[36px] bg-[#B8321D] p-8 text-white sm:p-12 lg:grid-cols-12 lg:gap-14 lg:p-16">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <span className="text-[12px] font-bold tracking-[0.2em] text-white/80 uppercase">
-              Why Softqube
-            </span>
+            <Eyebrow>Why Softqube</Eyebrow>
             <h2
               id="why"
-              className="mt-5 font-display text-[34px] leading-[1.06] font-extrabold tracking-[-0.025em] text-balance sm:text-5xl lg:text-[56px]"
+              className="mt-6 font-display text-[40px] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance text-slate-900 sm:text-[56px] lg:text-[72px]"
             >
-              One partner. <span className="block text-[#FFD3C4]">No gaps between vendors.</span>
+              One partner. <span className="block text-[#C13A22]">No gaps between vendors.</span>
             </h2>
           </div>
-          <ol className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:col-span-7">
+          <ol className="grid gap-x-12 sm:grid-cols-2 lg:col-span-7">
             {reasons.map((r, i) => (
-              <li key={r.title} className="border-t border-white/25 pt-6">
-                <span className="font-display text-[15px] font-bold text-white/70 tabular-nums">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-2 font-display text-[22px] font-bold">{r.title}</h3>
-                <p className="mt-2 text-[16px] leading-relaxed text-white/90">{r.body}</p>
+              <li key={r.title} className="reveal border-t border-slate-900/15 py-8">
+                <Numeral i={i} className="text-[15px] text-[#B23520]" />
+                <h3 className="mt-3 font-display text-[22px] font-bold text-slate-900">
+                  {r.title}
+                </h3>
+                <p className="mt-2 text-[17px] leading-relaxed text-slate-600">{r.body}</p>
               </li>
             ))}
           </ol>
@@ -1023,13 +964,144 @@ export function WhySection() {
   );
 }
 
+/* ── Getting started: a timeline with a light running along the rail ── */
+
+export function GrowthSteps() {
+  return (
+    <Band tone="night" aria-labelledby="start">
+      <MotionStyles />
+      <Container>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
+          <div className="lg:col-span-8">
+            <SectionHeading
+              eyebrow="How it works"
+              id="start"
+              tone="night"
+              title="How do you get started with Softqube?"
+              highlight="with Softqube?"
+            />
+          </div>
+          <div className="lg:col-span-4 lg:flex lg:justify-end">
+            <ButtonLink href="/schedule-call">Book a free practice audit</ButtonLink>
+          </div>
+        </div>
+
+        <PlayWhenVisible className="relative mt-20">
+          {/* Rail: vertical on phones and tablets, horizontal from 1280px. */}
+          <div
+            aria-hidden="true"
+            className="absolute top-7 bottom-7 left-7 w-[2px] -translate-x-1/2 overflow-hidden bg-white/15 xl:right-0 xl:bottom-auto xl:left-0 xl:h-[2px] xl:w-auto xl:translate-x-0 xl:-translate-y-1/2"
+          >
+            <div className="gs-runner absolute inset-0">
+              <span className="absolute bottom-0 left-0 h-32 w-full bg-[#FF6A55] xl:top-0 xl:right-0 xl:bottom-auto xl:left-auto xl:h-full xl:w-48" />
+            </div>
+          </div>
+
+          <ol className="relative grid gap-12 xl:grid-cols-4 xl:gap-10">
+            {startSteps.map((step, i) => {
+              const delay = { animationDelay: `${i * 0.75}s` };
+              return (
+                <li
+                  key={step.title}
+                  className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-6 xl:block"
+                >
+                  <span className="relative grid h-14 w-14 place-items-center rounded-full border border-white/20 bg-[#0A1A1F] font-display text-[18px] font-extrabold text-white tabular-nums">
+                    <span
+                      aria-hidden="true"
+                      style={delay}
+                      className="gs-ping absolute inset-0 rounded-full border-2 border-[#FF6A55] opacity-0"
+                    />
+                    <span
+                      aria-hidden="true"
+                      style={delay}
+                      className="gs-on absolute inset-0 rounded-full bg-[#FF6A55] opacity-0"
+                    />
+                    <span className="relative">{pad(i)}</span>
+                  </span>
+                  <div className="pt-2 xl:mt-8 xl:pt-0">
+                    <h3 className="font-display text-[24px] leading-tight font-bold text-white sm:text-[28px]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-3 max-w-[34ch] text-[17px] leading-relaxed text-slate-300">
+                      {step.body}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </PlayWhenVisible>
+      </Container>
+    </Band>
+  );
+}
+
+/* ── FAQ: ruled disclosures ───────────────────────────────────────────── */
+
+export function GrowthFaq({ faqs, title }: { faqs: Faq[]; title: string }) {
+  return (
+    <Band tone="sand" aria-labelledby="faq">
+      <Container>
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-24">
+          <div className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+            <SectionHeading eyebrow="FAQ" title={title} id="faq" />
+            <p className="mt-8 max-w-sm border-l-2 border-[#FF6A55] pl-5 text-[17px] leading-relaxed text-slate-700">
+              Still have a question? Call {contact.name} on{" "}
+              <a
+                href={contact.phoneHref}
+                className="font-bold whitespace-nowrap text-[#B23520] underline decoration-[#FF6A55]/40 underline-offset-4 hover:decoration-[#B23520]"
+              >
+                {contact.phoneDisplay}
+              </a>
+              .
+            </p>
+          </div>
+
+          {/* One question open at a time: native exclusive <details> (shared name). */}
+          <div className="min-w-0 border-t-2 border-slate-900 lg:col-span-7">
+            {faqs.map((faq, i) => (
+              <details
+                key={faq.id}
+                id={faq.id}
+                name="growth-faq"
+                open={i === 0}
+                className="group scroll-mt-32 border-b border-slate-900/15"
+              >
+                <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-x-3 rounded-sm py-6 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C13A22] sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
+                  <span className="pt-1 font-display text-[15px] font-extrabold text-[#C13A22] tabular-nums">
+                    {pad(i)}
+                  </span>
+                  <h3 className="font-display text-[19px] leading-snug font-bold text-slate-900 transition-colors group-open:text-[#B23520] group-hover:text-[#B23520] sm:text-[21px]">
+                    {faq.question}
+                  </h3>
+                  <span
+                    aria-hidden="true"
+                    className="ml-3 grid h-9 w-9 place-items-center rounded-full border border-slate-900/20 text-slate-900 transition-colors group-open:border-[#C13A22] group-open:bg-[#C13A22] group-open:text-white"
+                  >
+                    <Plus className="h-4 w-4 transition-transform duration-300 group-open:rotate-45" />
+                  </span>
+                </summary>
+                <p className="max-w-[64ch] pb-8 pl-[calc(2.5rem+0.75rem)] text-[17px] leading-relaxed text-slate-600 sm:pl-[calc(3.5rem+0.75rem)]">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </Container>
+    </Band>
+  );
+}
+
 /* ── Let's talk ───────────────────────────────────────────────────────── */
 
 export function ContactSection() {
+  const linkClass =
+    "flex min-h-12 items-center justify-between gap-4 py-4 text-[17px] font-semibold text-white transition-colors hover:text-[#FFB23E]";
   return (
     <Band tone="night" size="lg" aria-labelledby="talk">
       <Container>
-        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-7">
             <Eyebrow tone="night">Let&rsquo;s talk</Eyebrow>
             <h2
@@ -1043,12 +1115,12 @@ export function ContactSection() {
             </h2>
 
             <OfferGate>
-              <p className="mt-9 flex max-w-2xl gap-4 rounded-3xl bg-[#B8321D] p-5 text-[16px] leading-relaxed sm:p-6">
-                <Gift className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <p className="mt-9 flex max-w-2xl gap-3 border-l-2 border-[#FFB23E] pl-5 text-[17px] leading-relaxed text-slate-300">
+                <Gift className="mt-1 h-5 w-5 shrink-0 text-[#FFB23E]" aria-hidden="true" />
                 <span>
-                  <strong>Christmas offer:</strong> book your free practice audit by{" "}
-                  {CHRISTMAS_OFFER.endsLabel} to lock in 20% off, your first month free and our full
-                  money-back guarantee.
+                  <strong className="text-white">Christmas offer:</strong> book your free practice
+                  audit by {CHRISTMAS_OFFER.endsLabel} to lock in 20% off, your first month free and
+                  our full money-back guarantee.
                 </span>
               </p>
             </OfferGate>
@@ -1061,26 +1133,20 @@ export function ContactSection() {
             </div>
           </div>
 
-          <address className="min-w-0 rounded-[32px] bg-white p-7 text-slate-900 not-italic shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)] sm:p-9 lg:col-span-5">
-            <p className="font-display text-[28px] font-bold">{contact.name}</p>
-            <p className="text-[16px] text-slate-500">{contact.company}</p>
-            <ul className="mt-6 divide-y divide-slate-900/8 border-t border-slate-900/8">
+          <address className="min-w-0 not-italic lg:col-span-5 lg:self-end">
+            <p className="font-display text-[34px] leading-none font-bold">{contact.name}</p>
+            <p className="mt-2 text-[16px] text-slate-400">{contact.company}</p>
+            <ul className="mt-8 divide-y divide-white/12 border-y border-white/12">
               <li>
-                <a
-                  href={contact.phoneHref}
-                  className="flex min-h-12 items-center gap-3 py-3 text-[17px] font-semibold hover:text-[#B23520]"
-                >
-                  <Phone className="h-5 w-5 shrink-0 text-[#C13A22]" aria-hidden="true" />
+                <a href={contact.phoneHref} className={linkClass}>
                   {contact.phoneDisplay}
+                  <Kicker className="text-slate-400">Call</Kicker>
                 </a>
               </li>
               <li>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="flex min-h-12 items-center gap-3 py-3 text-[17px] font-semibold [overflow-wrap:anywhere] hover:text-[#B23520]"
-                >
-                  <Mail className="h-5 w-5 shrink-0 text-[#C13A22]" aria-hidden="true" />
-                  {contact.email}
+                <a href={`mailto:${contact.email}`} className={linkClass}>
+                  <span className="[overflow-wrap:anywhere]">{contact.email}</span>
+                  <Kicker className="text-slate-400">Email</Kicker>
                 </a>
               </li>
               {contact.sites.map((site) => (
@@ -1089,15 +1155,10 @@ export function ContactSection() {
                     href={site.href}
                     target={site.pillar === "Book" ? undefined : "_blank"}
                     rel={site.pillar === "Book" ? undefined : "noopener"}
-                    className="flex min-h-12 items-center gap-3 py-3 text-[16px] font-semibold hover:text-[#B23520]"
+                    className={linkClass}
                   >
-                    <Globe className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-[13px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-                        {site.pillar}
-                      </span>
-                      <span className="[overflow-wrap:anywhere]">{site.label}</span>
-                    </span>
+                    <span className="[overflow-wrap:anywhere]">{site.label}</span>
+                    <Kicker className="text-slate-400">{site.pillar}</Kicker>
                   </a>
                 </li>
               ))}
