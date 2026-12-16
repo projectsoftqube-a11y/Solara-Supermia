@@ -4,8 +4,9 @@ import { useSyncExternalStore, type ReactNode } from "react";
 
 import { CHRISTMAS_OFFER } from "@/content/growth-rcm";
 
-// The offer runs to the end of its last day, US Pacific time (UTC-8 in December).
-const ENDS_AT = Date.parse(`${CHRISTMAS_OFFER.endsOn}T23:59:59-08:00`);
+// The offer runs to the end of its last day, US Eastern time (EST, UTC-5 in
+// December): everything inside an OfferGate disappears at 11:59:59 PM ET.
+const ENDS_AT = Date.parse(`${CHRISTMAS_OFFER.endsOn}T23:59:59-05:00`);
 
 const subscribe = () => () => {};
 const isRunning = () => Date.now() <= ENDS_AT;

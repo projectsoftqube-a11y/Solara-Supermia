@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { RouteFloatingBots } from "@/components/RouteFloatingBots";
 import { WelcomeModal } from "@/components/WelcomeModal";
+import { OfferTab } from "@/components/growth/OfferTab";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { baseOpenGraph, baseTwitter } from "@/lib/metadata";
 import { siteGraph } from "@/lib/seo/schema";
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <RouteFloatingBots />
         <WelcomeModal />
+        <OfferTab />
       </body>
     </html>
   );
